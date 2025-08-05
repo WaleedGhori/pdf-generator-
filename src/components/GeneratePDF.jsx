@@ -17,15 +17,27 @@ const GeneratePDF = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setPdfUrl("");
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/generate-document",
-        form
+        "https://pdf-generator-backend-gold.vercel.app/api/generate-document",
+        form,
+        { responseType: "blob" }
       );
-      setPdfUrl(response.data.fileUrl);
+
+      const blob = new Blob([response.data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Property_Document.pdf");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
     } catch (err) {
+      console.error(err);
       alert("Failed to generate document.");
     }
   };
